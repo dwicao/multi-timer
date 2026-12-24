@@ -34,6 +34,21 @@ gradle wrapper --gradle-version 8.9   # once, if wrapper jar is absent
 ./gradlew :app:assembleDebug
 ```
 
+## Updates (in-app updater)
+
+From v1.2.0 the app can update itself from GitHub Releases:
+on launch it silently checks (throttled to once per 24h) whether a newer
+release exists; **Check for updates** in the top-bar menu forces a check.
+When a newer version is offered, the app downloads the signed APK with a
+progress dialog, verifies its SHA-256 against the `.sha256` asset
+published by CI, then hands the file to the system installer via
+FileProvider. Update installs require the same signing key as the
+currently installed app (the CI AOSP testkey) and Android's
+"install unknown apps" permission for Multi Timer.
+
+Users on v1.0.x/v1.1.x do not have the updater yet and must install
+v1.2.0 manually once; automatic updates work from v1.2.0 onward.
+
 ## Release signing
 
 Release APKs in CI are zipaligned and signed with the well-known AOSP
