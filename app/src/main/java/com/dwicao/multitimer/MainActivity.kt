@@ -179,7 +179,8 @@ private fun TimerAppScreen(repository: TimerRepository) {
                             onPause = { repository.pause(timer.id) },
                             onResume = { repository.resume(timer.id) },
                             onAddMinute = { repository.addTime(timer.id, 60_000L) },
-                            onRestart = { repository.restart(timer) },
+                            onRestart = { repository.reset(timer.id) },
+                            onReset = { repository.reset(timer.id) },
                             onDismiss = { repository.dismiss(timer.id) },
                         )
                     }

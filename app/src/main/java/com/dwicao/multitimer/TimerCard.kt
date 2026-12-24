@@ -37,6 +37,7 @@ fun TimerCard(
     onResume: () -> Unit,
     onAddMinute: () -> Unit,
     onRestart: () -> Unit,
+    onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val finished = timer.status == TimerStatus.FINISHED
@@ -131,6 +132,10 @@ fun TimerCard(
                         }
                     }
                     if (!finished) {
+                        OutlinedButton(onClick = onReset) {
+                            Icon(Icons.Filled.Refresh, contentDescription = null)
+                            Text("Reset", modifier = Modifier.padding(start = 4.dp))
+                        }
                         OutlinedButton(onClick = onAddMinute) { Text("+1 min") }
                     }
                 }
