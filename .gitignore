@@ -1,0 +1,16 @@
+# Build output (CI regenerates all of this)
+.gradle/
+build/
+app/build/
+app/src/main/jniLibs/
+local.properties
+*.apk
+*.aab
+
+# Signing material fetched in CI (AOSP testkey); never commit keys
+signing/
+*.pk8
+*.x509.pem
+
+# Rust
+rust/target/

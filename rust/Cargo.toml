@@ -1,0 +1,8 @@
+[workspace]
+members = ["core", "ffi"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "1.0.0"
+license = "MIT"
