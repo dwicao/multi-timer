@@ -49,7 +49,10 @@ release exists; **Check for updates** in the top-bar menu forces a check.
 When a newer version is offered, the app downloads the signed APK with a
 progress dialog, verifies its SHA-256 against the `.sha256` asset
 published by CI, then hands the file to the system installer via
-FileProvider. Update installs require the same signing key as the
+FileProvider. The check resolves the latest tag via github.com's
+release redirect (not `api.github.com`), so shared-IP API rate limits
+(HTTP 403) cannot block it; release notes are fetched best-effort.
+Update installs require the same signing key as the
 currently installed app (the CI AOSP testkey) and Android's
 "install unknown apps" permission for Multi Timer.
 

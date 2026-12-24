@@ -12,8 +12,8 @@ android {
         applicationId = "com.dwicao.multitimer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.3.1"
 
         // Native libs are built by cargo-ndk (CI: .github/workflows/ci.yml,
         // local: rust/build-android.sh) into src/main/jniLibs.
