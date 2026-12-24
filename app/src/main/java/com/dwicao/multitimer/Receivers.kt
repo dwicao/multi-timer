@@ -20,7 +20,7 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** Notification actions: Restart / Dismiss (and service-side pause/resume hooks). */
+/** Notification actions: Run again (reset) / Delete (remove timer). */
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val act = intent ?: return

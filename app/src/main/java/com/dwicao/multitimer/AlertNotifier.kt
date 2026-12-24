@@ -94,8 +94,8 @@ object AlertNotifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openAppIntent(context))
         if (event.finalFinished) {
-            builder.addAction(0, "Restart", actionIntent(context, TimerActions.RESTART, state.id, 1))
-            builder.addAction(0, "Dismiss", actionIntent(context, TimerActions.DISMISS, state.id, 2))
+            builder.addAction(0, "Run again", actionIntent(context, TimerActions.RESTART, state.id, 1))
+            builder.addAction(0, "Delete", actionIntent(context, TimerActions.DISMISS, state.id, 2))
         }
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(finishedNotificationId(state.id), builder.build())
