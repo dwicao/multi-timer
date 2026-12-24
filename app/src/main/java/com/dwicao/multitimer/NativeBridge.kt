@@ -19,6 +19,9 @@ object NativeBridge {
     external fun nativeResume(id: String, nowElapsedMs: Long, nowWallMs: Long): String
 
     @JvmStatic
+    external fun nativeReset(id: String, nowElapsedMs: Long, nowWallMs: Long): String
+
+    @JvmStatic
     external fun nativeAddTime(id: String, deltaMs: Long, nowElapsedMs: Long, nowWallMs: Long): String
 
     @JvmStatic
@@ -117,6 +120,9 @@ object NativeEngine {
 
     fun resume(id: String, nowElapsedMs: Long, nowWallMs: Long): TimerUiState =
         checkError(NativeBridge.nativeResume(id, nowElapsedMs, nowWallMs)).toTimerUiState()
+
+    fun reset(id: String, nowElapsedMs: Long, nowWallMs: Long): TimerUiState =
+        checkError(NativeBridge.nativeReset(id, nowElapsedMs, nowWallMs)).toTimerUiState()
 
     fun addTime(id: String, deltaMs: Long, nowElapsedMs: Long, nowWallMs: Long): TimerUiState =
         checkError(NativeBridge.nativeAddTime(id, deltaMs, nowElapsedMs, nowWallMs)).toTimerUiState()

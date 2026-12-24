@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
-import java.util.UUID
 
 object Now {
     fun elapsedMs(): Long = SystemClock.elapsedRealtime()
@@ -69,19 +68,15 @@ class TimerRepository(private val appContext: Context) {
         afterMutation()
     }
 
-    /** Restart a finished (or any) timer as a fresh timer with same settings. */
+    /**
+     * Reset a timer (any status) to its full duration, running again with
+     * the same id. Also clears its finished notification, if one is showing.
+     */
     @Synchronized
-    fun restart(old: TimerUiState) {
-        val spec = TimerSpecData(
-            id = UUID.randomUUID().toString(),
-            name = old.name,
-            durationMs = old.durationMs,
-            colorArgb = old.colorArgb,
-            repeatTotal = old.repeatTotal,
-            soundUri = old.soundUri,
-        )
-        runCatching { NativeEngine.dismiss(old.id) }
-        runCatching { NativeEngine.create(spec, Now.elapsedMs(), Now.wallMs()) }
+    fun reset(id: String) {
+        runCatching { NativeEngine.reset(id, Now.elapsedMs(), Now.wallMs()) }
+        val nm = appContext.getSystemService(android.app.NotificationManager::class.java)
+        nm?.cancel(AlertNotifier.finishedNotificationId(id))
         afterMutation()
     }
 

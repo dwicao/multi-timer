@@ -28,9 +28,8 @@ class ActionReceiver : BroadcastReceiver() {
         val repo = context.appRepository()
         when (act.action) {
             TimerActions.RESTART -> {
-                val timer = repo.currentTimers().firstOrNull { it.id == id }
-                if (timer != null) repo.restart(timer)
-                cancelFinished(context, id)
+                // reset(id) keeps the id and clears the finished notification itself.
+                repo.reset(id)
             }
             TimerActions.DISMISS -> {
                 repo.dismiss(id)
