@@ -20,6 +20,13 @@ own colour, repeat count, pause/resume/+1 min, and expiry alert.
   fire in Doze/screen-off even if the service was killed. A boot receiver
   restores persisted state and re-arms alarms after reboot.
 
+Home screen is a 2-column grid split into **Active** (running + paused)
+and **Finished** sections. Finished timers stay in the app indefinitely
+(persisted with the engine snapshot) as reusable templates: their card
+shows the full duration and a **Run** button starts them again. They are
+only removed by an explicit delete (card button or the notification's
+Delete action).
+
 ## Build
 
 CI is the source of truth (`.github/workflows/ci.yml`): Rust tests,
