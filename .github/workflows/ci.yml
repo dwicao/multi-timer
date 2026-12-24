@@ -118,14 +118,13 @@ jobs:
             --key signing/testkey.pk8 --cert signing/testkey.x509.pem \
             --out "$OUT" dist/aligned.apk
           "$BT/apksigner" verify --verbose --print-certs "$OUT"
-          cp "$OUT" dist/multi-timer-release-testkey.apk
           ls -lh dist/
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: multitimer-apk
-          path: dist/*.apk
+          path: dist/multi-timer-*-release-testkey.apk
           if-no-files-found: error
 
   release:
@@ -145,5 +144,5 @@ jobs:
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.apk
+          files: dist/multi-timer-*-release-testkey.apk
           generate_release_notes: true
