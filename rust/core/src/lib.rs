@@ -182,7 +182,7 @@ impl Engine {
             let _ = self.expire_one(id, now_elapsed_ms, now_wall_ms);
             return Ok(self.snapshot(id, now_elapsed_ms).unwrap());
         }
-        let t = &mut self.timers[id];
+        let t = self.timers.get_mut(id).unwrap();
         t.anchor_elapsed_ms = now_elapsed_ms;
         t.anchor_remaining_ms = new_remaining;
         if t.status == TimerStatus::Running {
