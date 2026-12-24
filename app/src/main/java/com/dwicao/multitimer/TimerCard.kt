@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
@@ -121,9 +120,9 @@ fun TimerCard(
                             Text("Restart", modifier = Modifier.padding(start = 4.dp))
                         }
                     } else if (timer.status == TimerStatus.RUNNING) {
+                        // No Pause glyph in material-icons-core; text-only button.
                         Button(onClick = onPause) {
-                            Icon(Icons.Filled.Pause, contentDescription = null)
-                            Text("Pause", modifier = Modifier.padding(start = 4.dp))
+                            Text("Pause")
                         }
                     } else {
                         Button(onClick = onResume) {

@@ -3,6 +3,7 @@ package com.dwicao.multitimer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,11 +115,11 @@ fun CreateTimerSheet(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .background(Color(argb.toInt()), MaterialTheme.shapes.full)
+                            .background(Color(argb.toInt()), CircleShape)
                             .border(
                                 width = if (selected) 3.dp else 0.dp,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                shape = MaterialTheme.shapes.full,
+                                shape = CircleShape,
                             )
                             .clickable { colorArgb = argb }
                     )
