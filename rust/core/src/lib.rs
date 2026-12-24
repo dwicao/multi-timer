@@ -159,6 +159,24 @@ impl Engine {
         Ok(snapshot_of(t, now_elapsed_ms))
     }
 
+    /// Reset from any status: full duration again, repeat counter cleared,
+    /// timer running with a fresh wall-clock deadline. Id is preserved, so
+    /// alarms/notifications keyed by id stay attached to this timer.
+    pub fn reset(
+        &mut self,
+        id: &str,
+        now_elapsed_ms: i64,
+        now_wall_ms: i64,
+    ) -> Result<TimerState, String> {
+        let t = self.get_mut(id)?;
+        t.anchor_elapsed_ms = now_elapsed_ms;
+        t.anchor_remaining_ms = t.spec.duration_ms;
+        t.ends_wall_ms = now_wall_ms + t.spec.duration_ms;
+        t.repeats_done = 0;
+        t.status = TimerStatus::Running;
+        Ok(snapshot_of(t, now_elapsed_ms))
+    }
+
     pub fn add_time(
         &mut self,
         id: &str,
@@ -467,6 +485,51 @@ mod tests {
         assert_eq!(evs[0].id, "short");
         assert_eq!(e.snapshot("long", 10_000).unwrap().remaining_ms, 50_000);
         assert_eq!(e.all(10_000).len(), 2);
+    }
+
+    #[test]
+    fn reset_running_restores_full_and_clears_repeats() {
+        let mut e = Engine::new();
+        e.create(spec("a", 10_000, 3), 0, 0).unwrap();
+        let evs = e.tick(10_000, 10_000); // cycle 1 done, next cycle started
+        assert_eq!(evs[0].state.repeats_done, 1);
+        let s = e.reset("a", 15_000, 15_000).unwrap();
+        assert_eq!(s.status, TimerStatus::Running);
+        assert_eq!(s.remaining_ms, 10_000);
+        assert_eq!(s.repeats_done, 0);
+        assert_eq!(s.ends_wall_ms, 25_000);
+        // Full set of cycles runs again before final finish.
+        assert!(!e.tick(25_000, 25_000)[0].final_finished);
+        assert!(!e.tick(35_000, 35_000)[0].final_finished);
+        assert!(e.tick(45_000, 45_000)[0].final_finished);
+    }
+
+    #[test]
+    fn reset_paused_starts_running_at_full_duration() {
+        let mut e = Engine::new();
+        e.create(spec("a", 60_000, 1), 0, 0).unwrap();
+        e.pause("a", 10_000).unwrap();
+        let s = e.reset("a", 999_000, 5_000_000).unwrap();
+        assert_eq!(s.status, TimerStatus::Running);
+        assert_eq!(s.remaining_ms, 60_000);
+        assert_eq!(s.ends_wall_ms, 5_060_000);
+    }
+
+    #[test]
+    fn reset_finished_runs_again() {
+        let mut e = Engine::new();
+        e.create(spec("a", 5_000, 1), 0, 0).unwrap();
+        assert!(e.tick(5_000, 5_000)[0].final_finished);
+        let s = e.reset("a", 9_000, 100_000).unwrap();
+        assert_eq!(s.status, TimerStatus::Running);
+        assert_eq!(s.remaining_ms, 5_000);
+        assert!(e.tick(14_000, 109_000)[0].final_finished);
+    }
+
+    #[test]
+    fn reset_unknown_id_errors() {
+        let mut e = Engine::new();
+        assert!(e.reset("nope", 0, 0).is_err());
     }
 }
 

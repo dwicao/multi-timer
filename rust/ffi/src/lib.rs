@@ -106,6 +106,25 @@ pub extern "system" fn Java_com_dwicao_multitimer_NativeBridge_nativeResume(
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_dwicao_multitimer_NativeBridge_nativeReset(
+    mut env: JNIEnv,
+    _this: JClass,
+    id: JString,
+    now_elapsed_ms: jni::sys::jlong,
+    now_wall_ms: jni::sys::jlong,
+) -> jstring {
+    let id = read_jstring(&mut env, &id);
+    let result = with_engine(|e| e.reset(&id, now_elapsed_ms, now_wall_ms));
+    string_to_jstring(
+        &mut env,
+        match result {
+            Ok(state) => to_json(&state),
+            Err(e) => error_json(e),
+        },
+    )
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_dwicao_multitimer_NativeBridge_nativeAddTime(
     mut env: JNIEnv,
     _this: JClass,
