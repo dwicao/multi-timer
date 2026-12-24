@@ -20,8 +20,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -57,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -220,21 +223,53 @@ private fun TimerAppScreen(repository: TimerRepository, updateManager: UpdateMan
                     )
                 }
             } else {
-                LazyColumn(
+                val sections = TimerGrouping.group(timers)
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(timers, key = { it.id }) { timer ->
-                        TimerCard(
-                            timer = timer,
-                            onPause = { repository.pause(timer.id) },
-                            onResume = { repository.resume(timer.id) },
-                            onAddMinute = { repository.addTime(timer.id, 60_000L) },
-                            onRun = { repository.reset(timer.id) },
-                            onReset = { repository.reset(timer.id) },
-                            onDismiss = { repository.dismiss(timer.id) },
-                        )
+                    if (sections.active.isNotEmpty()) {
+                        item(span = { GridItemSpan(2) }, key = "header-active") {
+                            Text(
+                                "Active",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        items(sections.active, key = { it.id }) { timer ->
+                            TimerCard(
+                                timer = timer,
+                                onPause = { repository.pause(timer.id) },
+                                onResume = { repository.resume(timer.id) },
+                                onAddMinute = { repository.addTime(timer.id, 60_000L) },
+                                onRun = { repository.reset(timer.id) },
+                                onReset = { repository.reset(timer.id) },
+                                onDismiss = { repository.dismiss(timer.id) },
+                            )
+                        }
+                    }
+                    if (sections.finished.isNotEmpty()) {
+                        item(span = { GridItemSpan(2) }, key = "header-finished") {
+                            Text(
+                                "Finished",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        items(sections.finished, key = { it.id }) { timer ->
+                            TimerCard(
+                                timer = timer,
+                                onPause = { repository.pause(timer.id) },
+                                onResume = { repository.resume(timer.id) },
+                                onAddMinute = { repository.addTime(timer.id, 60_000L) },
+                                onRun = { repository.reset(timer.id) },
+                                onReset = { repository.reset(timer.id) },
+                                onDismiss = { repository.dismiss(timer.id) },
+                            )
+                        }
                     }
                 }
             }
