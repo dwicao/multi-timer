@@ -33,16 +33,23 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # NOTE: do not use android-actions/setup-android here: v3 tries to
+      # install the removed legacy `tools` package and fails. The runner
+      # image already ships cmdline-tools; drive sdkmanager directly.
       - name: Install SDK packages (platform 35, build-tools, NDK)
         shell: bash
         run: |
-          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          echo "SDK=$SDK"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$MANAGER" ]; then
+            MANAGER=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | head -n 1)
+          fi
+          echo "Using sdkmanager: $MANAGER (SDK: $SDK)"
+          yes | "$MANAGER" --sdk_root="$SDK" --licenses >/dev/null || true
+          "$MANAGER" --sdk_root="$SDK" \
             "platforms;android-35" "build-tools;35.0.0" \
             "ndk;26.3.11579264" "platform-tools"
 
