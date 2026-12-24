@@ -88,7 +88,7 @@ class UpdateManager(private val appContext: Context) {
                 _state.value = UpdateUiState.Idle
                 throw e
             } catch (e: Exception) {
-                fail(e.message ?: "Network error while checking for updates.", manual)
+                fail(friendlyError(e), manual)
             }
         }
     }
@@ -126,6 +126,18 @@ class UpdateManager(private val appContext: Context) {
             _state.value !is UpdateUiState.Verifying
         ) {
             _state.value = UpdateUiState.Idle
+        }
+    }
+
+    /** Human-readable text for manual-check failures (auto-check stays silent). */
+    private fun friendlyError(e: Exception): String {
+        val message = e.message ?: return "Network error while checking for updates."
+        return if (message.contains("403")) {
+            "GitHub is currently rate-limiting update checks from this network " +
+                "(HTTP 403). Try again later, or download the update manually " +
+                "from the GitHub release page."
+        } else {
+            message
         }
     }
 
