@@ -3,20 +3,28 @@ package com.dwicao.multitimer
 import android.app.Application
 import android.content.Context
 import androidx.core.content.ContextCompat
+import com.dwicao.multitimer.updater.UpdateManager
 
 class MultiTimerApp : Application() {
     lateinit var repository: TimerRepository
+        private set
+
+    lateinit var updateManager: UpdateManager
         private set
 
     override fun onCreate() {
         super.onCreate()
         AlertNotifier.ensureChannels(this)
         repository = TimerRepository(this)
+        updateManager = UpdateManager(this)
     }
 }
 
 fun Context.appRepository(): TimerRepository =
     (applicationContext as MultiTimerApp).repository
+
+fun Context.appUpdateManager(): UpdateManager =
+    (applicationContext as MultiTimerApp).updateManager
 
 /** Starts/stops the ticker service to match whether anything is running. */
 object TimerController {
